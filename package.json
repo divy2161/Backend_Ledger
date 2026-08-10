@@ -1,0 +1,24 @@
+{
+  "name": "backend_ledger",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "npx nodemon server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/divy2161/Backend_Ledger.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/divy2161/Backend_Ledger/issues"
+  },
+  "homepage": "https://github.com/divy2161/Backend_Ledger#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
