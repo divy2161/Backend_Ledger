@@ -28,16 +28,33 @@ async function userRegisterController(req, res) {
     expiresIn: "3days",
   });
 
-  res.cookies("token", token);
+  res.cookie("token", token);
 
   res.status(201).json({
     user: {
-      _id: user._id,
+      _id: user._id,f
       email: user.email,
       name: user.name,
     },
     token,
   });
+}
+
+async function userLoginController(req, res) {
+  const { email, password, name } = req.body;
+
+  const isExists = await userModel.findOne({
+    email: email,
+  });
+
+  if (!isExists) {
+    return res.status(422).json({
+      message: "pls sign up first",
+      status: "failed",
+    });
+  }
+
+  
 }
 
 module.exports = { userRegisterController };
