@@ -39,6 +39,12 @@ const sendEmail = async (to, subject, text, html) => {
   }
 };
 
+async function sendRegistrationEmail(userEmail, name) {
+  const subject = "Welcome to Backend Ledger!";
+  const text = `Hi ${name},\n\nWelcome to Backend Ledger! We're excited to have you on board.\n\nBest regards,\nThe Backend Ledger Team`;
+  const html = `<p>Hi ${name},</p><p>Welcome to Backend Ledger! We're excited to have you on board.</p><p>Best regards,<br>The Backend Ledger Team</p>`;
 
+  await sendEmail(userEmail, subject, text, html);
+}
 
-module.exports = { transporter, sendEmail };
+module.exports = { sendRegistrationEmail };
