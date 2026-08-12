@@ -7,7 +7,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 /**
- * -Routes
+ * -Routes required
  */
 
 const authRoutes = require("./routes/auth.routes");
