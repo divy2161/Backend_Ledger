@@ -18,3 +18,5 @@ const emailServices = require("../services/email.service");
 async function createTransaction(req, res) {
   const { fromAccount, toAccount, amount, idempotency } = req.body;
 }
+
+module.exports = createTransaction;
