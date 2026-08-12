@@ -14,6 +14,6 @@ transactionRoutes.post("/transaction", authMiddleware, createTransaction);
  * -Create initial funds transaction from system user
  */
 
-transactionRoutes.post("/transaction/system/")
+// transactionRoutes.post("/transaction/system/")
 
 module.exports = transactionRoutes;
