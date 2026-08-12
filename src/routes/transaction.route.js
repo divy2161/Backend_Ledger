@@ -9,4 +9,11 @@ const { authMiddleware } = require("../middleware/auth.middleware");
  */
 transactionRoutes.post("/transaction", authMiddleware, createTransaction);
 
+/**
+ * -POST api/transactions/system/initial-funds
+ * -Create initial funds transaction from system user
+ */
+
+transactionRoutes.post("/transaction/system/")
+
 module.exports = transactionRoutes;
