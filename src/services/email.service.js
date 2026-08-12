@@ -1,4 +1,5 @@
 require("dotenv").config();
+const { deleteModel } = require("mongoose");
 const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
@@ -47,4 +48,48 @@ async function sendRegistrationEmail(userEmail, name) {
   await sendEmail(userEmail, subject, text, html);
 }
 
-module.exports = { sendRegistrationEmail };
+async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+  const subject = "Transaction Successful";
+
+  const text = `Hello ${name},
+
+Your transaction of ₹${amount} to account ${toAccount} was successful.
+
+Thank you for using our service.`;
+
+  const html = `
+    <h2>Transaction Successful ✅</h2>
+    <p>Hello ${name},</p>
+    <p>Your transaction of <strong>₹${amount}</strong> to account 
+    <strong>${toAccount}</strong> was successful.</p>
+    <p>Thank you for using our service.</p>
+  `;
+
+  await sendEmail(userEmail, subject, text, html);
+}
+
+async function sendTransactionFailureEmail(userEmail, name, amount, toAccount) {
+  const subject = "Transaction Failed";
+
+  const text = `Hello ${name},
+
+Unfortunately, your transaction of ₹${amount} to account ${toAccount} has failed.
+
+Please try again or contact support if the problem persists.`;
+
+  const html = `
+    <h2>Transaction Failed ❌</h2>
+    <p>Hello ${name},</p>
+    <p>Unfortunately, your transaction of <strong>₹${amount}</strong> to account 
+    <strong>${toAccount}</strong> has failed.</p>
+    <p>Please try again or contact support if the problem persists.</p>
+  `;
+
+  await sendEmail(userEmail, subject, text, html);
+}
+
+module.exports = {
+  sendRegistrationEmail,
+  sendTransactionEmail,
+  sendTransactionFailureEmail,
+};
