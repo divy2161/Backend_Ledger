@@ -19,7 +19,9 @@ const emailServices = require("../services/email.service");
 
 async function createTransaction(req, res) {
   const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
-
+  /**
+   *  1. Validate request
+   */
   if (!fromAccount || !toAccount || !amount || !idempotencyKey) {
     res.status(400).json({
       message:
@@ -39,6 +41,43 @@ async function createTransaction(req, res) {
     res.status(404).json({
       message: "invalid fromAccount or  toAccount",
     });
+  }
+
+  /**
+   *2. Validate idempotency key
+   */
+  const isTransactionAlreadyExists = await transactionModel.findOne({
+    idempotencyKey: idempotencyKey,
+  });
+
+  if (isTransactionAlreadyExists) {
+    if (isTransactionAlreadyExists.status == "COMPLETED") {
+      res.status(200).json({
+        message: "Transaction already processed",
+        transaction: isTransactionAlreadyExists,
+      });
+    }
+
+    if (isTransactionAlreadyExists.status == "PENDING") {
+      res.status(200).json({
+        message: "Transaction is still  processing",
+        transaction: isTransactionAlreadyExists,
+      });
+    }
+
+    if (isTransactionAlreadyExists.status == "FAILED") {
+      res.status(500).json({
+        message: "Transaction processing Failed previously ,pls retry",
+        transaction: isTransactionAlreadyExists,
+      });
+    }
+
+    if (isTransactionAlreadyExists.status == "REVERSED") {
+      res.status(500).json({
+        message: "Transaction was reversed ,pls retry",
+        transaction: isTransactionAlreadyExists,
+      });
+    }
   }
 }
 
