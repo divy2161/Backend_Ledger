@@ -19,6 +19,27 @@ const emailServices = require("../services/email.service");
 
 async function createTransaction(req, res) {
   const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
+
+  if (!fromAccount || !toAccount || !amount || !idempotencyKey) {
+    res.status(400).json({
+      message:
+        " fromAccount, toAccount, amount and  idempotencyKey are required",
+    });
+  }
+
+  const fromUserAccount = await accountModel.findOne({
+    _id: fromAccount,
+  });
+
+  const toUserAccount = await accountModel.findOne({
+    _id: toAccount,
+  });
+
+  if (!fromUserAccount || !toUserAccount) {
+    res.status(404).json({
+      message: "invalid fromAccount or  toAccount",
+    });
+  }
 }
 
 async function createIntialFundsTransaction(req, res) {
@@ -74,12 +95,14 @@ async function createIntialFundsTransaction(req, res) {
   );
 
   const creditLedgerEntry = await ledgerModel.create(
-    [{
-      account: toAccount,
-      amount: amount,
-      transaction: transaction._id,
-      type: "CREDIT",
-    }],
+    [
+      {
+        account: toAccount,
+        amount: amount,
+        transaction: transaction._id,
+        type: "CREDIT",
+      },
+    ],
     { session },
   );
 
