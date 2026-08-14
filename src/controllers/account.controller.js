@@ -46,4 +46,8 @@ async function getAccountBalanceController(req, res) {
   });
 }
 
-module.exports = { createAccountController, getUserAccountController };
+module.exports = {
+  createAccountController,
+  getUserAccountController,
+  getAccountBalanceController,
+};

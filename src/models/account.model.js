@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+const ledgerModel = require("./ledger.model");
 const accountSchema = new mongoose.Schema(
   {
     user: {
@@ -60,6 +60,7 @@ accountSchema.methods.getBalance = async function () {
   if (balanceData.length === 0) {
     return 0;
   }
+  return balanceData[0].balance;
 };
 
 const accountModel = mongoose.model("account", accountSchema);
