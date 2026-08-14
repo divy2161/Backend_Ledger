@@ -103,6 +103,68 @@ async function createTransaction(req, res) {
       message: `Insufficient balance.Current balance is ${balance}.Requested amount is ${amount}`,
     });
   }
+
+  /*
+   * 5. Create transaction (PENDING)
+   */
+
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
+  const transaction = await transactionModel.create(
+    {
+      fromAccount,
+      toAccount,
+      amount,
+      idempotencyKey,
+      stauts: "PENDING",
+    },
+    { session },
+  );
+
+  /**
+   *  6. Create DEBIT ledger entry
+   */
+  const debitLedgerEntry = await ledgerModel.create(
+    {
+      account: fromAccount,
+      amount: amount,
+      transaction: transaction._id,
+      type: "DEBIT",
+    },
+    { session },
+  );
+
+  /**
+   *  7. Create CREDIT ledger entry
+   */
+  const creditLedgerEntry = await ledgerModel.create(
+    {
+      account: toAccount,
+      amount: amount,
+      transaction: transaction._id,
+      type: "CREDIT",
+    },
+    { session },
+  );
+
+  /**
+   * 8. Mark transaction COMPLETED
+   */
+  transaction.status = "COMPLETED";
+  await transaction.save({ session });
+
+  /**
+   *  9. Commit MongoDB session
+   */
+  await session.commitTransaction();
+  session.endSession();
+
+  /**
+   * 10. Send email notification
+   */
+  
+  
 }
 
 async function createIntialFundsTransaction(req, res) {
