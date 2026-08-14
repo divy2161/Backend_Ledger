@@ -20,8 +20,7 @@ router.post(
  * Get all accounts of the logges-in user
  * - Protected Route
  */
-
-route.get(
+router.get(
   "/",
   authMiddleware.authMiddleware,
   accountController.getUserAccountController,

@@ -15,11 +15,11 @@ async function createAccountController(req, res) {
 
 async function getUserAccountController(req, res) {
   const accounts = await accountModel.find({
-    user: user._id,
+    user: req.user._id,
   });
 
   res.status(201).json({
-    message: "account created successfully",
+    message: "All account Details",
     accounts,
   });
 }
