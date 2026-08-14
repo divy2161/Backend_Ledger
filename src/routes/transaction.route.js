@@ -1,7 +1,6 @@
 const { Router } = require("express");
 
 const transactionRoutes = Router();
-const createTransaction = require("../models/transaction.model");
 const transactionController = require("../controllers/transaction.controller");
 const authMiddleware = require("../middleware/auth.middleware");
 /**
@@ -11,7 +10,7 @@ const authMiddleware = require("../middleware/auth.middleware");
 transactionRoutes.post(
   "/transaction",
   authMiddleware.authMiddleware,
-  createTransaction,
+  transactionController.createTransaction,
 );
 
 /**
