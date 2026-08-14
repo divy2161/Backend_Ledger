@@ -26,4 +26,14 @@ router.get(
   accountController.getUserAccountController,
 );
 
+/**
+ * GET /api/accounts/balance/:accountId
+ * Get account balance
+ */
+router.get(
+  "/balance/:accountId",
+  authMiddleware.authMiddleware,
+  accountController.getAccountBalanceController,
+);
+
 module.exports = router;
