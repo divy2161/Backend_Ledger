@@ -3,13 +3,13 @@ const mongoose = require("mongoose");
 const ledgerSchema = new mongoose.Schema({
   account: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: account,
+    ref: "account",
     required: [true, "Ledger must be associated with a account"],
     index: true,
     immutable: true,
   },
 
-  ammount: {
+  amount: {
     type: Number,
     required: [true, "amount is required for a ledger entry"],
     immutable: true,
@@ -17,7 +17,7 @@ const ledgerSchema = new mongoose.Schema({
 
   transaction: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: transaction,
+    ref: "transaction",
     required: [true, "Ledger must be associated with a transaction"],
     index: true,
     immutable: true,
@@ -26,7 +26,7 @@ const ledgerSchema = new mongoose.Schema({
   type: {
     type: String,
     enum: {
-      value: ["CREDIT", "DEBIT"],
+      values: ["CREDIT", "DEBIT"],
       message: "Type can be either CREDIT or DEBIT",
     },
     required: [true, "Ledger type is required "],

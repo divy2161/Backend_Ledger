@@ -27,8 +27,8 @@ const transactionSchema = new mongoose.Schema(
 
     amount: {
       type: Number,
-      required: [true, "amt is required for creating a txn"],
-      min: [0, "amt can't be negative"],
+      required: [true, "amount is required for creating a txn"],
+      min: [0, "amount can't be negative"],
     },
 
     idempotencyKey: {

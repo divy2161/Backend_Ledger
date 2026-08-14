@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
       select: false, // Exclude password from query results by default
     },
 
-    systerUser: {
+    systemUser: {
       type: Boolean,
       default: false,
       select: false,
