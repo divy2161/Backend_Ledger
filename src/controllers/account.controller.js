@@ -13,4 +13,15 @@ async function createAccountController(req, res) {
   });
 }
 
-module.exports = { createAccountController };
+async function getUserAccountController(req, res) {
+  const accounts = await accountModel.find({
+    user: user._id,
+  });
+
+  res.status(201).json({
+    message: "account created successfully",
+    accounts,
+  });
+}
+
+module.exports = { createAccountController, getUserAccountController };

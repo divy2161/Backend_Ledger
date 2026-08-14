@@ -40,9 +40,9 @@ async function createIntialFundsTransaction(req, res) {
     });
   }
 
- const fromUserAccount = await accountModel.findOne({
-  user: req.user._id,
-});
+  const fromUserAccount = await accountModel.findOne({
+    user: req.user._id,
+  });
 
   if (!fromUserAccount) {
     return res.status(400).json({
@@ -53,34 +53,33 @@ async function createIntialFundsTransaction(req, res) {
   const session = await mongoose.startSession();
   session.startTransaction();
 
-  const transaction = await transactionModel.create(
-    {
-      fromAccount: fromUserAccount._id,
-      toAccount,
-      amount,
-      idempotencyKey,
-      status: "PENDING",
-    },
-    { session },
-  );
+  const transaction = new transactionModel({
+    fromAccount: fromUserAccount._id,
+    toAccount,
+    amount,
+    idempotencyKey,
+    status: "PENDING",
+  });
 
   const debitLedgerEntry = await ledgerModel.create(
-    {
-      account: fromUserAccount._id,
-      amount: amount,
-      transaction: transaction._id,
-      type: "DEBIT",
-    },
+    [
+      {
+        account: fromUserAccount._id,
+        amount: amount,
+        transaction: transaction._id,
+        type: "DEBIT",
+      },
+    ],
     { session },
   );
 
   const creditLedgerEntry = await ledgerModel.create(
-    {
+    [{
       account: toAccount,
       amount: amount,
       transaction: transaction._id,
       type: "CREDIT",
-    },
+    }],
     { session },
   );
 

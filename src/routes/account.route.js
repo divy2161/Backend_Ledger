@@ -9,11 +9,22 @@ const router = express.Router();
  * -create a new account
  * -Protected Route
  */
-
 router.post(
   "/",
   authMiddleware.authMiddleware,
   accountController.createAccountController,
+);
+
+/**
+ * GET /api/accounts/
+ * Get all accounts of the logges-in user
+ * - Protected Route
+ */
+
+route.get(
+  "/",
+  authMiddleware.authMiddleware,
+  accountController.getUserAccountController,
 );
 
 module.exports = router;
