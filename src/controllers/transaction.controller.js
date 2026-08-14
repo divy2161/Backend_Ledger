@@ -19,13 +19,14 @@ const emailServices = require("../services/email.service");
 
 async function createTransaction(req, res) {
   const { fromAccount, toAccount, amount, idempotencyKey } = req.body;
+
   /**
-   *  1. Validate request
+   * 1. Validate request
    */
   if (!fromAccount || !toAccount || !amount || !idempotencyKey) {
-    res.status(400).json({
+    return res.status(400).json({
       message:
-        " fromAccount, toAccount, amount and  idempotencyKey are required",
+        "fromAccount, toAccount, amount and idempotencyKey are required",
     });
   }
 
@@ -38,43 +39,43 @@ async function createTransaction(req, res) {
   });
 
   if (!fromUserAccount || !toUserAccount) {
-    res.status(404).json({
-      message: "invalid fromAccount or  toAccount",
+    return res.status(404).json({
+      message: "invalid fromAccount or toAccount",
     });
   }
 
   /**
-   *2. Validate idempotency key
+   * 2. Validate idempotency key
    */
   const isTransactionAlreadyExists = await transactionModel.findOne({
     idempotencyKey: idempotencyKey,
   });
 
   if (isTransactionAlreadyExists) {
-    if (isTransactionAlreadyExists.status == "COMPLETED") {
+    if (isTransactionAlreadyExists.status === "COMPLETED") {
       return res.status(200).json({
         message: "Transaction already processed",
         transaction: isTransactionAlreadyExists,
       });
     }
 
-    if (isTransactionAlreadyExists.status == "PENDING") {
+    if (isTransactionAlreadyExists.status === "PENDING") {
       return res.status(200).json({
-        message: "Transaction is still  processing",
+        message: "Transaction is still processing",
         transaction: isTransactionAlreadyExists,
       });
     }
 
-    if (isTransactionAlreadyExists.status == "FAILED") {
+    if (isTransactionAlreadyExists.status === "FAILED") {
       return res.status(500).json({
-        message: "Transaction processing Failed previously ,pls retry",
+        message: "Transaction processing Failed previously, pls retry",
         transaction: isTransactionAlreadyExists,
       });
     }
 
-    if (isTransactionAlreadyExists.status == "REVERSED") {
+    if (isTransactionAlreadyExists.status === "REVERSED") {
       return res.status(500).json({
-        message: "Transaction was reversed ,pls retry",
+        message: "Transaction was reversed, pls retry",
         transaction: isTransactionAlreadyExists,
       });
     }
@@ -100,51 +101,58 @@ async function createTransaction(req, res) {
 
   if (balance < amount) {
     return res.status(400).json({
-      message: `Insufficient balance.Current balance is ${balance}.Requested amount is ${amount}`,
+      message: `Insufficient balance. Current balance is ${balance}. Requested amount is ${amount}`,
     });
   }
 
-  /*
+  /**
    * 5. Create transaction (PENDING)
    */
-
   const session = await mongoose.startSession();
   session.startTransaction();
 
-  const transaction = await transactionModel.create(
-    {
-      fromAccount,
-      toAccount,
-      amount,
-      idempotencyKey,
-      stauts: "PENDING",
-    },
+  const transactionResult = await transactionModel.create(
+    [
+      {
+        fromAccount,
+        toAccount,
+        amount,
+        idempotencyKey,
+        status: "PENDING",
+      },
+    ],
     { session },
   );
 
+  const transaction = transactionResult[0];
+
   /**
-   *  6. Create DEBIT ledger entry
+   * 6. Create DEBIT ledger entry
    */
   const debitLedgerEntry = await ledgerModel.create(
-    {
-      account: fromAccount,
-      amount: amount,
-      transaction: transaction._id,
-      type: "DEBIT",
-    },
+    [
+      {
+        account: fromAccount,
+        amount: amount,
+        transaction: transaction._id,
+        type: "DEBIT",
+      },
+    ],
     { session },
   );
 
   /**
-   *  7. Create CREDIT ledger entry
+   * 7. Create CREDIT ledger entry
    */
   const creditLedgerEntry = await ledgerModel.create(
-    {
-      account: toAccount,
-      amount: amount,
-      transaction: transaction._id,
-      type: "CREDIT",
-    },
+    [
+      {
+        account: toAccount,
+        amount: amount,
+        transaction: transaction._id,
+        type: "CREDIT",
+      },
+    ],
     { session },
   );
 
@@ -155,7 +163,7 @@ async function createTransaction(req, res) {
   await transaction.save({ session });
 
   /**
-   *  9. Commit MongoDB session
+   * 9. Commit MongoDB session
    */
   await session.commitTransaction();
   session.endSession();
@@ -216,6 +224,9 @@ async function createIntialFundsTransaction(req, res) {
     status: "PENDING",
   });
 
+  /**
+   * Create DEBIT ledger entry
+   */
   const debitLedgerEntry = await ledgerModel.create(
     [
       {
@@ -228,6 +239,9 @@ async function createIntialFundsTransaction(req, res) {
     { session },
   );
 
+  /**
+   * Create CREDIT ledger entry
+   */
   const creditLedgerEntry = await ledgerModel.create(
     [
       {
@@ -240,9 +254,15 @@ async function createIntialFundsTransaction(req, res) {
     { session },
   );
 
+  /**
+   * Mark transaction COMPLETED
+   */
   transaction.status = "COMPLETED";
   await transaction.save({ session });
 
+  /**
+   * Commit MongoDB session
+   */
   await session.commitTransaction();
   session.endSession();
 
@@ -252,4 +272,7 @@ async function createIntialFundsTransaction(req, res) {
   });
 }
 
-module.exports = { createTransaction, createIntialFundsTransaction };
+module.exports = {
+  createTransaction,
+  createIntialFundsTransaction,
+};
