@@ -163,8 +163,17 @@ async function createTransaction(req, res) {
   /**
    * 10. Send email notification
    */
-  
-  
+  await emailServices.sendTransactionEmail(
+    req.user.email,
+    req.user.name,
+    amount,
+    toAccount,
+  );
+
+  return res.status(201).json({
+    message: "Txn completed successfully",
+    transaction: transaction,
+  });
 }
 
 async function createIntialFundsTransaction(req, res) {

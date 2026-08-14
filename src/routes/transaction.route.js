@@ -8,7 +8,7 @@ const authMiddleware = require("../middleware/auth.middleware");
  *  -create a new txn
  */
 transactionRoutes.post(
-  "/transaction",
+  "/",
   authMiddleware.authMiddleware,
   transactionController.createTransaction,
 );
