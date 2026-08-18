@@ -25,8 +25,7 @@ async function createTransaction(req, res) {
    */
   if (!fromAccount || !toAccount || !amount || !idempotencyKey) {
     return res.status(400).json({
-      message:
-        "fromAccount, toAccount, amount and idempotencyKey are required",
+      message: "fromAccount, toAccount, amount and idempotencyKey are required",
     });
   }
 
@@ -159,8 +158,12 @@ async function createTransaction(req, res) {
   /**
    * 8. Mark transaction COMPLETED
    */
-  transaction.status = "COMPLETED";
-  await transaction.save({ session });
+
+  await transactionModel.findOneAndUpdate(
+    { _id: transaction._id },
+    { status: "COMPLETED" },
+    { session },
+  );
 
   /**
    * 9. Commit MongoDB session
@@ -216,13 +219,18 @@ async function createIntialFundsTransaction(req, res) {
   const session = await mongoose.startSession();
   session.startTransaction();
 
-  const transaction = new transactionModel({
-    fromAccount: fromUserAccount._id,
-    toAccount,
-    amount,
-    idempotencyKey,
-    status: "PENDING",
-  });
+  const transaction = new transactionModel(
+    [
+      {
+        fromAccount: fromUserAccount._id,
+        toAccount,
+        amount,
+        idempotencyKey,
+        status: "PENDING",
+      },
+    ],
+    { session },
+  )[0];
 
   /**
    * Create DEBIT ledger entry
