@@ -104,73 +104,81 @@ async function createTransaction(req, res) {
     });
   }
 
-  /**
-   * 5. Create transaction (PENDING)
-   */
-  const session = await mongoose.startSession();
-  session.startTransaction();
+  let transaction;
+  try {
+    /**
+     * 5. Create transaction (PENDING)
+     */
+    const session = await mongoose.startSession();
+    session.startTransaction();
 
-  const transactionResult = await transactionModel.create(
-    [
-      {
-        fromAccount,
-        toAccount,
-        amount,
-        idempotencyKey,
-        status: "PENDING",
-      },
-    ],
-    { session },
-  );
+    transaction = await transactionModel.create(
+      [
+        {
+          fromAccount,
+          toAccount,
+          amount,
+          idempotencyKey,
+          status: "PENDING",
+        },
+      ],
+      { session },
+    )[0];
 
-  const transaction = transactionResult[0];
+    /**
+     * 6. Create DEBIT ledger entry
+     */
+    const debitLedgerEntry = await ledgerModel.create(
+      [
+        {
+          account: fromAccount,
+          amount: amount,
+          transaction: transaction._id,
+          type: "DEBIT",
+        },
+      ],
+      { session },
+    );
 
-  /**
-   * 6. Create DEBIT ledger entry
-   */
-  const debitLedgerEntry = await ledgerModel.create(
-    [
-      {
-        account: fromAccount,
-        amount: amount,
-        transaction: transaction._id,
-        type: "DEBIT",
-      },
-    ],
-    { session },
-  );
+    /**
+     * 7. Create CREDIT ledger entry
+     */
+    const creditLedgerEntry = await ledgerModel.create(
+      [
+        {
+          account: toAccount,
+          amount: amount,
+          transaction: transaction._id,
+          type: "CREDIT",
+        },
+      ],
+      { session },
+    );
 
-  /**
-   * 7. Create CREDIT ledger entry
-   */
-  const creditLedgerEntry = await ledgerModel.create(
-    [
-      {
-        account: toAccount,
-        amount: amount,
-        transaction: transaction._id,
-        type: "CREDIT",
-      },
-    ],
-    { session },
-  );
+    /**
+     * 8. Mark transaction COMPLETED
+     */
+    await transactionModel.findOneAndUpdate(
+      { _id: transaction._id },
+      { status: "COMPLETED" },
+      { session },
+    );
 
-  /**
-   * 8. Mark transaction COMPLETED
-   */
-
-  await transactionModel.findOneAndUpdate(
-    { _id: transaction._id },
-    { status: "COMPLETED" },
-    { session },
-  );
-
-  /**
-   * 9. Commit MongoDB session
-   */
-  await session.commitTransaction();
-  session.endSession();
-
+    /**
+     * 9. Commit MongoDB session
+     */
+    await session.commitTransaction();
+    session.endSession();
+  } catch (error) {
+    await transactionModel.findOneAndUpdate(
+      { idempotencyKey: idempotencyKey },
+      { status: "FAILED" },
+    );
+    return res.status(400).json({
+      message: "Transaction is pending due to some issue ,pls retry",
+      error: error.message,
+    });
+  }
   /**
    * 10. Send email notification
    */
