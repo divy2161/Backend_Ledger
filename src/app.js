@@ -3,6 +3,11 @@ const cookieParser = require("cookie-parser");
 
 const app = express();
 
+app.get('/', (req, res) => {
+  res.send('Welcome to the Ledger API');
+});
+
+
 app.use(express.json());
 app.use(cookieParser());
 
