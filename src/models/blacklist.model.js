@@ -7,8 +7,18 @@ const tokenBlacklistSchema = new mongoose.Schema(
       required: [true, "Token is required to blacklist"],
       unique: [true, "Token already blacklisted"],
     },
-   
   },
   { timestamps: true },
 );
-  
+
+timeBlacklistSchema.index(
+  { createdAt: 1 },
+  { expiresAfterSeconds: 60 * 60 * 24 * 3 }, // 3 days
+);
+
+const tokenBlacklistModel = mongoose.model(
+  "tokenBlacklist",
+  tokenBlacklistSchema,
+);
+
+module.exports = tokenBlacklistModel;
