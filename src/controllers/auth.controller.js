@@ -92,9 +92,9 @@ async function userLogoutController(req, res) {
     });
   }
 
-  res.cookie("token", "");
-
   await tokenBlacklistModel.create({ token: token });
+
+  res.clearCookie("token");
 
   res.status(200).json({
     message: "Logout successful",
