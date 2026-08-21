@@ -11,7 +11,7 @@ const tokenBlacklistSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-timeBlacklistSchema.index(
+tokenBlacklistSchema.index(
   { createdAt: 1 },
   { expiresAfterSeconds: 60 * 60 * 24 * 3 }, // 3 days
 );
