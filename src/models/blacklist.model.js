@@ -11,3 +11,4 @@ const tokenBlacklistSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+  
